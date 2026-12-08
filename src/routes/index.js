@@ -27,6 +27,8 @@ import learningRoutes from './learning.routes.js';
 import importRoutes from './import.routes.js';
 import referralRoutes from './referral.routes.js';
 import ownerControlRoutes from './ownerControl.routes.js';
+import express from 'express';
+import { receiveCspReport } from '../controllers/csp.controller.js';
 import { runFollowUps } from '../services/followUp.service.js';
 import { runRenewals } from '../services/renewal.service.js';
 
@@ -49,6 +51,14 @@ router.get('/health', (req, res) => {
     },
   });
 });
+
+// Reportes de la CSP en modo "solo reporte" (los manda el navegador, sin sesión).
+// Tipos propios del navegador; cuerpo chico. Ver controllers/csp.controller.js.
+router.post(
+  '/csp-report',
+  express.json({ type: ['application/csp-report', 'application/reports+json', 'application/json'], limit: '16kb', inflate: false }),
+  receiveCspReport
+);
 
 // Disparo externo del seguimiento automático (Render Cron u otro programador),
 // por si el proceso web estuvo dormido. Protegido con CRON_SECRET; sin él, 404.
