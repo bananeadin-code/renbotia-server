@@ -14,6 +14,7 @@ import managementRoutes from './management.routes.js';
 import funnelRoutes from './funnel.routes.js';
 import adminRoutes from './admin.routes.js';
 import demoRoutes from './demo.routes.js';
+import prospectRoutes from './prospect.routes.js';
 import siteAssistantRoutes from './siteAssistant.routes.js';
 import waitlistRoutes from './waitlist.routes.js';
 import contactRoutes from './contact.routes.js';
@@ -110,5 +111,6 @@ router.use('/widget', widgetRoutes); // panel + público (chat web incrustable)
 router.use('/members', memberRoutes);
 router.use('/admin', adminRoutes);
 router.use('/funnel', funnelRoutes); // embudo comercial / CRM (admin y soporte)
+router.use('/prospects', prospectRoutes); // prospección directa con demos personalizadas
 
 export default router;

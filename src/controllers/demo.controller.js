@@ -136,7 +136,7 @@ function verifyProfile(token) {
   }
 }
 
-function profileToBotConfig(p) {
+export function profileToBotConfig(p) {
   return {
     botName: p.botName,
     tone: 'cercano',
@@ -181,7 +181,16 @@ const clip = (v, n) => String(v || '').trim().slice(0, n);
  * visitante desde su sitio o su descripción y devuelve el perfil + token firmado.
  */
 export const demoProfile = asyncHandler(async (req, res) => {
-  const { url, description } = req.body;
+  const profile = await buildBusinessProfile(req.body);
+  res.json({ success: true, data: { profile, token: signProfile(profile) } });
+});
+
+/**
+ * Arma el perfil de un negocio (nombre, giro, horario, servicios, FAQs) desde su
+ * sitio y/o una descripción. Lo usan la demo pública y la prospección del equipo.
+ * Lanza ApiError con un mensaje para la persona si no se puede.
+ */
+export async function buildBusinessProfile({ url = '', description = '' }) {
   let source = description;
   if (url) {
     if (/(^|\.)(instagram|facebook|fb|tiktok|wa)\.(com|me)$/i.test(hostOf(url))) {
@@ -243,8 +252,8 @@ export const demoProfile = asyncHandler(async (req, res) => {
       .filter((f) => f.question.length >= 3 && f.answer.length >= 3)
       .slice(0, 4),
   };
-  res.json({ success: true, data: { profile, token: signProfile(profile) } });
-});
+  return profile;
+}
 
 function hostOf(u) {
   try {

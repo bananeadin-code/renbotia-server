@@ -51,6 +51,7 @@ export function cleanAcquisition(acq = {}, ctx = {}) {
 export function channelOf(user) {
   const a = user?.acquisition || {};
   const s = `${a.source} ${a.medium}`.toLowerCase();
+  if (a.source === 'prospeccion') return 'prospeccion';
   if (a.fbclid || /facebook|instagram|\bfb\b|\big\b|meta/.test(s)) return 'meta';
   if (a.gclid || /google|adwords|gads|\bcpc\b/.test(s)) return 'google';
   if (user?.referredBy) return 'referido';
@@ -66,6 +67,7 @@ export const CHANNEL_NAMES = {
   organico: 'Búsqueda orgánica',
   social_organico: 'Redes (orgánico)',
   referido: 'Referidos',
+  prospeccion: 'Prospección directa',
   otro: 'Otra campaña',
   directo: 'Directo',
 };
