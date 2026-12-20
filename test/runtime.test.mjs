@@ -1,7 +1,9 @@
 // Versión de Node con parches de seguridad vigentes (aviso de octubre 2026).
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { isPatchedNode } from '../src/utils/runtime.js';
+// helpers fija el entorno de prueba (runtime.js carga la configuración vía alertas).
+await import('./helpers.mjs');
+const { isPatchedNode } = await import('../src/utils/runtime.js');
 
 describe('Versión de Node parchada', () => {
   it('acepta las versiones con el parche y las posteriores de la misma línea', () => {
