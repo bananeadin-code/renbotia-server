@@ -17,9 +17,9 @@ const TIMEOUT_MS = 8000;
 const MAX_REDIRECTS = 3;
 const MAX_TEXT = 12000;
 
-function isPrivateIp(ip) {
+export function isPrivateIp(ip) {
   if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number);
+    const [a, b, c] = ip.split('.').map(Number);
     return (
       a === 0 ||
       a === 10 ||
@@ -28,7 +28,11 @@ function isPrivateIp(ip) {
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
       (a === 192 && b === 168) ||
-      (a === 192 && b === 0) ||
+      // Solo 192.0.0.0/24 (IETF) y 192.0.2.0/24 (documentación): el resto de
+      // 192.0.x.x es público (p. ej. WordPress.com usa 192.0.78.x).
+      (a === 192 && b === 0 && (c === 0 || c === 2)) ||
+      (a === 198 && b === 51 && c === 100) ||
+      (a === 203 && b === 0 && c === 113) ||
       (a === 198 && (b === 18 || b === 19)) ||
       a >= 224
     );

@@ -41,4 +41,10 @@ describe('Lector de sitios', () => {
     await assert.rejects(readSiteText('http://127.0.0.1'), { code: 'BAD_URL' });
     await assert.rejects(getPage(new URL(base)), { code: 'BLOCKED' });
   });
+
+  it('el filtro de redes privadas no bloquea rangos públicos como WordPress.com (192.0.78.x)', async () => {
+    const { isPrivateIp } = await import('../src/services/siteReader.service.js');
+    for (const ip of ['192.0.78.24', '192.0.78.25', '8.8.8.8', '203.0.114.1']) assert.equal(isPrivateIp(ip), false, ip);
+    for (const ip of ['192.0.0.8', '192.0.2.1', '198.51.100.7', '203.0.113.9', '10.0.0.1', '169.254.169.254', '::1']) assert.equal(isPrivateIp(ip), true, ip);
+  });
 });

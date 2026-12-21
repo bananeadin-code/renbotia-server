@@ -192,19 +192,26 @@ export const demoProfile = asyncHandler(async (req, res) => {
  */
 export async function buildBusinessProfile({ url = '', description = '' }) {
   let source = description;
+  // Con descripción suficiente, un sitio que no se puede leer no detiene la demo.
+  const canFallBack = description.trim().length >= 20;
   if (url) {
+    let siteError = null;
     if (/(^|\.)(instagram|facebook|fb|tiktok|wa)\.(com|me)$/i.test(hostOf(url))) {
-      throw new ApiError(422, 'No podemos leer redes sociales. Pega tu sitio web o describe tu negocio.', {
+      siteError = new ApiError(422, 'No podemos leer redes sociales. Pega tu sitio web o describe tu negocio.', {
         code: 'SOCIAL_URL',
       });
+    } else {
+      try {
+        const site = await readSiteText(url);
+        source = `${site.text}\n${description}`.trim();
+      } catch (err) {
+        siteError = new ApiError(422, err.message || 'No pudimos leer tu sitio.', { code: err.code || 'FETCH_FAILED' });
+      }
     }
-    try {
-      const site = await readSiteText(url);
-      source = `${site.text}\n${description}`.trim();
-    } catch (err) {
-      throw new ApiError(422, err.message || 'No pudimos leer tu sitio.', { code: err.code || 'FETCH_FAILED' });
-    }
-    if (source.length < 80) {
+    if (siteError) {
+      if (!canFallBack) throw siteError;
+      logger.info(`Perfil de negocio: no se leyó ${hostOf(url)} (${siteError.details?.code}); se usa la descripción.`);
+    } else if (source.length < 80) {
       throw new ApiError(422, 'Tu sitio casi no tiene texto que leer. Describe tu negocio en un par de líneas.', {
         code: 'EMPTY_SITE',
       });

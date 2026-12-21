@@ -61,7 +61,7 @@ const baseFields = {
 };
 
 export const createProspectSchema = z
-  .object({ ...baseFields, description: str(1500).optional().default('') })
+  .object({ ...baseFields, description: str(4000).optional().default('') })
   .refine((d) => d.website || d.description.length >= 20, {
     message: 'Pega el sitio del negocio o describe lo que ofrece (horario, servicios, precios).',
   });

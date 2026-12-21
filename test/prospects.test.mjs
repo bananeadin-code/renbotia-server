@@ -91,6 +91,18 @@ describe('Prospección directa', () => {
     assert.equal(p.status, 'nuevo');
   });
 
+  it('si el sitio no se puede leer pero hay descripción, arma la demo con la descripción', async () => {
+    const [s1, d1] = await call('POST', '/prospects', admin, {
+      website: 'http://127.0.0.1/',
+      description: 'Clínica dental en el centro, limpieza desde 600 pesos, abrimos de lunes a sábado.',
+    });
+    assert.equal(s1, 201, JSON.stringify(d1));
+    const [s2, d2] = await call('POST', '/prospects', admin, { website: 'http://127.0.0.1/' });
+    // Sin descripción, el sitio es lo único: si no se lee, se explica el motivo.
+    assert.equal(s2, 422, JSON.stringify(d2));
+    assert.equal(d2.details.code, 'BAD_URL');
+  });
+
   it('marcar como enviado pone estado y seguimiento en 3 días', async () => {
     const [s, d] = await call('PATCH', `/prospects/${p.id}`, admin, { markSent: true, demo: { hours: 'L-S 9 a 20' } });
     assert.equal(s, 200);
