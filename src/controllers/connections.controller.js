@@ -162,8 +162,55 @@ export const getConnections = asyncHandler(async (req, res) => {
   });
 });
 
+/* ── Permiso para conectar WhatsApp ──────────────────────────────────────────
+   El `code` que devuelve Meta al terminar el registro caduca en segundos y es de
+   un solo uso. Si en ese momento pidiéramos "Confirma que eres tú", el código
+   vencería mientras la persona escribe su contraseña. Por eso la confirmación se
+   pide ANTES de abrir Meta: /whatsapp/start la exige y entrega un permiso firmado
+   (ligado a la sesión y al negocio) que vale lo que dura el registro de Meta. */
+
+const CONNECT_TICKET_MS = 60 * 60 * 1000;
+const ticketKey = () => crypto.createHash('sha256').update(`wa-connect:${env.jwt.accessSecret || 'dev'}`).digest();
+
+function signTicket(sessionId, businessId) {
+  const body = Buffer.from(JSON.stringify({ s: String(sessionId), b: String(businessId), exp: Date.now() + CONNECT_TICKET_MS })).toString('base64url');
+  return `${body}.${crypto.createHmac('sha256', ticketKey()).update(body).digest('base64url')}`;
+}
+
+function ticketValid(ticket, sessionId, businessId) {
+  const [body, mac] = String(ticket || '').split('.');
+  if (!body || !mac) return false;
+  const a = Buffer.from(mac);
+  const b = Buffer.from(crypto.createHmac('sha256', ticketKey()).update(body).digest('base64url'));
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  try {
+    const t = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    return t.exp > Date.now() && t.s === String(sessionId) && t.b === String(businessId);
+  } catch {
+    return false;
+  }
+}
+
+/** POST /api/connections/whatsapp/start (con confirmación reciente) — permiso para conectar. */
+export const startWhatsApp = asyncHandler(async (req, res) => {
+  if (!env.whatsapp.embeddedEnabled) {
+    throw new ApiError(403, 'La conexión con WhatsApp aún no está disponible.', { code: 'EMBEDDED_DISABLED' });
+  }
+  await assertChannelAllowed(req.businessId, 'whatsapp');
+  res.json({ success: true, data: { ticket: signTicket(req.sessionId, req.businessId), expiresInMs: CONNECT_TICKET_MS } });
+});
+
+/** Antes de canjear el code: vale el permiso de /start o, si no viene, la confirmación reciente. */
+export function connectTicketOr(requireRecentAuth) {
+  return (req, res, next) => {
+    if (ticketValid(req.body?.ticket, req.sessionId, req.businessId)) return next();
+    return requireRecentAuth(req, res, next);
+  };
+}
+
 export const connectSchema = z.object({
   code: z.string().min(10),
+  ticket: z.string().max(1000).optional(),
   // Opcionales: si el navegador no los pasa, el backend los deduce del token.
   wabaId: z.string().optional(),
   phoneNumberId: z.string().optional(),
@@ -183,9 +230,11 @@ export const connectWhatsApp = asyncHandler(async (req, res) => {
   // 1) Canjea el code por un token con acceso a la WABA del cliente.
   const ex = await exchangeCode(code);
   if (!ex.ok) {
-    throw new ApiError(502, 'No se pudo completar la conexión con Meta. Intenta de nuevo.', {
-      code: 'EXCHANGE_FAILED',
-    });
+    throw new ApiError(
+      502,
+      'Meta no confirmó la conexión (su autorización dura muy poco). Toca "Conectar WhatsApp" otra vez: tu número ya creado aparecerá para elegirlo.',
+      { code: 'EXCHANGE_FAILED' }
+    );
   }
 
   // 2) Si el navegador no pasó WABA/número, los deducimos del token (robusto).

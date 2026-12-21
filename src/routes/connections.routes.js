@@ -12,11 +12,14 @@ router.use(requireAuth, requireBusiness);
 router.get('/', requireAccess('connections', 'view'), connections.getConnections);
 
 // Conectar/desconectar y ajustar canales: dueño o colaborador con permiso de conexiones.
+// La confirmación de identidad se pide al EMPEZAR (antes de abrir Meta); el
+// permiso que devuelve cubre el canje del código, que caduca en segundos.
+router.post('/whatsapp/start', requirePermission('connections'), requireRecentAuth, connections.startWhatsApp);
 router.post(
   '/whatsapp',
   requirePermission('connections'),
-  requireRecentAuth,
   validate(connections.connectSchema),
+  connections.connectTicketOr(requireRecentAuth),
   connections.connectWhatsApp
 );
 router.post('/whatsapp/disconnect', requirePermission('connections'), requireRecentAuth, connections.disconnectWhatsApp);
