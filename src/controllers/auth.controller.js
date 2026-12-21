@@ -112,7 +112,14 @@ function sendAuthResponse(res, result, status = 200) {
   res.cookie('refreshToken', result.refreshToken, refreshCookieOptions);
   res.status(status).json({
     success: true,
-    data: { user: result.user, accessToken: result.accessToken, context: result.context || null },
+    // isNewUser: cuenta recién creada (Google): el cliente la manda a la página de
+    // gracias y cuenta el registro como conversión.
+    data: {
+      user: result.user,
+      accessToken: result.accessToken,
+      context: result.context || null,
+      ...(result.isNewUser ? { isNewUser: true } : {}),
+    },
   });
 }
 
