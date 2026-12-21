@@ -149,7 +149,7 @@ export const listProspects = asyncHandler(async (req, res) => {
 /** POST /api/prospects — arma la demo con el sitio o la descripción y guarda el prospecto. */
 export const createProspect = asyncHandler(async (req, res) => {
   const { description, ...fields } = req.body;
-  const profile = await buildBusinessProfile({ url: fields.website || '', description });
+  const profile = await buildBusinessProfile({ url: fields.website || '', description, name: fields.name || '' });
   const name = fields.name || profile.name;
   const p = await Prospect.create({
     ...fields,

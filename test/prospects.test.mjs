@@ -12,7 +12,7 @@ const fakeAi = http.createServer((req, res) => {
     const sys = JSON.stringify(JSON.parse(body).system);
     const text = sys.includes('Extraes los datos')
       ? JSON.stringify({
-          name: 'Clínica Sonrisa',
+          name: body.includes('SIN_NOMBRE') ? '' : 'Clínica Sonrisa',
           sector: 'Consultorio dental',
           summary: 'Clínica dental familiar.',
           hours: 'Lunes a sábado de 9 a 19',
@@ -101,6 +101,12 @@ describe('Prospección directa', () => {
     // Sin descripción, el sitio es lo único: si no se lee, se explica el motivo.
     assert.equal(s2, 422, JSON.stringify(d2));
     assert.equal(d2.details.code, 'BAD_URL');
+  });
+
+  it('si el texto no menciona el nombre, usa el que escribió el equipo', async () => {
+    const [st, d] = await call('POST', '/prospects', admin, { name: 'Vita Dental & Spa', description: 'SIN_NOMBRE consultorio con limpiezas y brackets en Durango.' });
+    assert.equal(st, 201, JSON.stringify(d));
+    assert.equal(d.data.prospect.name, 'Vita Dental & Spa');
   });
 
   it('marcar como enviado pone estado y seguimiento en 3 días', async () => {

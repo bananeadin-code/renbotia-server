@@ -190,10 +190,13 @@ export const demoProfile = asyncHandler(async (req, res) => {
  * sitio y/o una descripción. Lo usan la demo pública y la prospección del equipo.
  * Lanza ApiError con un mensaje para la persona si no se puede.
  */
-export async function buildBusinessProfile({ url = '', description = '' }) {
-  let source = description;
+export async function buildBusinessProfile({ url = '', description = '', name: knownName = '' }) {
+  // El nombre que ya conocemos (p. ej. el que escribió el equipo) ayuda a la IA
+  // y sirve de respaldo si el texto no lo menciona.
   // Con descripción suficiente, un sitio que no se puede leer no detiene la demo.
   const canFallBack = description.trim().length >= 20;
+  if (knownName) description = `Nombre del negocio: ${knownName}\n${description}`;
+  let source = description;
   if (url) {
     let siteError = null;
     if (/(^|\.)(instagram|facebook|fb|tiktok|wa)\.(com|me)$/i.test(hostOf(url))) {
@@ -238,6 +241,7 @@ export async function buildBusinessProfile({ url = '', description = '' }) {
   } catch {
     data = null;
   }
+  if (data && !data.error && !clip(data.name, 80) && knownName) data.name = knownName;
   if (!data || data.error || !clip(data.name, 80)) {
     throw new ApiError(422, 'No encontramos datos de un negocio. Describe qué vendes o qué servicios das.', {
       code: 'NO_BUSINESS',
