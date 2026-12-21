@@ -15,6 +15,7 @@ import funnelRoutes from './funnel.routes.js';
 import adminRoutes from './admin.routes.js';
 import demoRoutes from './demo.routes.js';
 import prospectRoutes from './prospect.routes.js';
+import ownerAlertsRoutes from './ownerAlerts.routes.js';
 import siteAssistantRoutes from './siteAssistant.routes.js';
 import waitlistRoutes from './waitlist.routes.js';
 import contactRoutes from './contact.routes.js';
@@ -103,6 +104,7 @@ router.use('/management', managementRoutes);
 router.use('/conversations', conversationRoutes);
 router.use('/connections', connectionRoutes);
 router.use('/learning', learningRoutes); // Aprende de ti
+router.use('/owner-alerts', ownerAlertsRoutes); // avisos al dueño por WhatsApp (Pro/Elite)
 router.use('/owner-control', ownerControlRoutes); // manejar el bot desde el WhatsApp del dueño
 router.use('/referrals', referralRoutes); // invita y gana
 router.use('/import', importRoutes); // entrenar desde chats, sitio o texto

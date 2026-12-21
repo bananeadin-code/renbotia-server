@@ -5,6 +5,7 @@ import { ChatSimulation } from '../models/ChatSimulation.js';
 import { logger } from '../utils/logger.js';
 import { isGoodHourToNotify, isChannelPaused } from '../utils/botAvailability.js';
 import { sendPendingLeadsEmail } from './email.service.js';
+import { notifyOwnerWhatsApp } from './ownerAlerts.service.js';
 import { deliver } from './followUp.service.js';
 
 /**
@@ -111,6 +112,8 @@ async function remindOwner({ business, cases, now }) {
     reason: (chat.hotLead ? chat.hotLeadReason : chat.attentionReason) || '',
     waitingHours: age / HOUR,
   }));
+  // Por WhatsApp (Pro/Elite), además del correo.
+  void notifyOwnerWhatsApp(business._id, 'waiting', { count: listed.length });
   await sendPendingLeadsEmail({
     userId: business.owner,
     businessName: business.name,

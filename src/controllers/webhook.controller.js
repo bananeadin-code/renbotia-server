@@ -16,6 +16,7 @@ import {
 import { isPdf, pdfPageCount, safeFileName, MAX_DOC_BYTES } from '../utils/document.js';
 import { sendInstagramText, sendInstagramImage, getInstagramProfileName } from '../services/instagram.service.js';
 import { isLinkCode, tryLinkOwner, ownerEntry, handleOwnerMessage } from '../services/ownerControl.service.js';
+import { isAlertCode, tryLinkAlerts } from '../services/ownerAlerts.service.js';
 
 /**
  * Webhook de WhatsApp Cloud API (Meta).
@@ -155,6 +156,11 @@ async function handleMessage({ business, phoneNumberId, msg, customerName }) {
   // Control del dueño: código de vinculación "RB-XXXXXXXX" o mensaje de un número
   // de dueño ya vinculado. Nunca pasan al bot de clientes (salvo "modo cliente").
   try {
+    // Código "AV-XXXXXXXX" al número de RenBotIA: activa los avisos por WhatsApp de un dueño.
+    if (msg.type === 'text' && phoneNumberId === env.ownerAlerts.phoneNumberId && isAlertCode(msg.text?.body)) {
+      await tryLinkAlerts({ waId: from, text: msg.text.body, phoneNumberId });
+      return;
+    }
     if (msg.type === 'text' && isLinkCode(msg.text?.body)) {
       await tryLinkOwner({ business, waId: from, text: msg.text.body, phoneNumberId });
       return;

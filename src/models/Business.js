@@ -155,6 +155,20 @@ const businessSchema = new mongoose.Schema(
       ],
       default: [],
     },
+    // ── Avisos al dueño por WhatsApp (Pro/Elite) ──
+    // Número personal que recibe los avisos (lead listo, pide persona, clientes
+    // esperando) desde el WhatsApp de RenBotIA. Se vincula mandando un código a
+    // ese número: prueba que es suyo y deja su consentimiento.
+    whatsappAlerts: {
+      waId: { type: String, default: '' },
+      enabled: { type: Boolean, default: false },
+      linkedAt: { type: Date, default: null },
+      codeHash: { type: String, default: '', select: false },
+      codeExpiresAt: { type: Date, default: null },
+      day: { type: String, default: '' }, // AAAA-MM-DD (tope diario)
+      sentToday: { type: Number, default: 0 },
+      lastError: { type: String, default: '' },
+    },
     // Código de vinculación vigente: solo se guarda su hash (sha256) y vence en 10 min.
     ownerLinkCode: {
       hash: { type: String, default: '', select: false },

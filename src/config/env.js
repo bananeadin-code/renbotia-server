@@ -113,6 +113,13 @@ export const env = {
     embeddedEnabled: process.env.WHATSAPP_EMBEDDED_ENABLED === 'true',
   },
 
+  // Avisos por WhatsApp al DUEÑO (Pro/Elite): se envían con plantilla desde el
+  // número de RenBotIA (phone_number_id). Sin él, solo hay avisos por correo.
+  ownerAlerts: {
+    phoneNumberId: process.env.OWNER_ALERTS_PHONE_NUMBER_ID || '',
+    dailyMax: Number(process.env.OWNER_ALERTS_DAILY_MAX) || 30,
+  },
+
   // API de Conversiones de Meta (eventos de registro/canal/pago desde el servidor).
   metaCapi: {
     pixelId: process.env.META_PIXEL_ID || '',

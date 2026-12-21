@@ -25,6 +25,7 @@ import { botAvailability, describeSchedule, nextOpening } from '../utils/botAvai
 import { recordSuggestion } from './learning.service.js';
 import { pendingReminderFor, buildReminderTool, reminderNote, answerReminder } from './reminder.service.js';
 import { env } from '../config/env.js';
+import { notifyOwnerWhatsApp } from './ownerAlerts.service.js';
 import { logger } from '../utils/logger.js';
 
 /** Indicación para el bot cuando el negocio está fuera de su horario. */
@@ -430,6 +431,7 @@ export async function processMessage({
   // Aviso por correo al dueño cuando escala por PRIMERA vez (wasFlagged=false) y
   // es un canal REAL (no el simulador, que es una prueba). Fire-and-forget.
   if (escalation.flagged && !wasFlagged && source !== 'simulator') {
+    void notifyOwnerWhatsApp(businessId, 'attention', { contactName: chat.customerName || '', reason: escalation.reason });
     void sendEscalationEmail({
       userId: business?.owner,
       businessName: business?.name,
@@ -442,6 +444,7 @@ export async function processMessage({
   // Aviso de LEAD CALIENTE: cuando el bot detecta alta intención por PRIMERA vez
   // (wasHot=false) y es un canal REAL. Fire-and-forget — no bloquea la respuesta.
   if (hotLead.flagged && !wasHot && source !== 'simulator') {
+    void notifyOwnerWhatsApp(businessId, 'lead', { contactName: chat.customerName || '', reason: hotLead.reason });
     void sendHotLeadEmail({
       userId: business?.owner,
       businessName: business?.name,
